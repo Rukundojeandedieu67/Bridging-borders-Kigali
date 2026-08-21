@@ -4,6 +4,10 @@ require_once __DIR__ . '/../app/helpers/validation.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 $story = $id ? (new Story())->getById($id) : null;
 if (!$story) { http_response_code(404); exit('Story not found.'); }
+if (((int) ($story['is_hidden'] ?? 0) === 1) && !admin_can_manage_story((int) ($story['created_by'] ?? 0))) {
+    http_response_code(404);
+    exit('Story not found.');
+}
 $pageTitle = $story['title'];
 $mediaPath = (string) ($story['media_url'] ?? '');
 $isLocalVideo = $story['type'] === 'video' && str_starts_with($mediaPath, 'uploads/stories/');

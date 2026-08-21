@@ -33,6 +33,13 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   INDEX idx_contact_messages_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(150) UNIQUE NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_newsletter_subscribers_created_at (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS admin_users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   username VARCHAR(50) UNIQUE NOT NULL,
@@ -58,8 +65,8 @@ CREATE TABLE IF NOT EXISTS site_settings (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO site_settings (setting_key, setting_value) VALUES
-  ('background_color', '#f8f7f2'),
-  ('background_image', ''),
+  ('background_type', 'color'),
+  ('background_value', '#f8f7f2'),
   ('accent_color', '#e85c37'),
   ('logo_path', 'assets/img/bbk_logo.png'),
   ('site_name', 'Bridging Borders Kigali'),

@@ -12,9 +12,28 @@ final class AdminUser
 
     public function findByUsername(string $username): ?array
     {
-        $statement = $this->db->prepare('SELECT id, username, password_hash FROM admin_users WHERE username = :username');
-        $statement->execute(['username' => $username]);
-        $admin = $statement->fetch();
-        return $admin ?: null;
+        $tables = ['users', 'admin_users'];
+
+        foreach ($tables as $table) {
+            try {
+                $query = 'SELECT id, username, password_hash FROM ' . $table . ' WHERE username = :username';
+                if ($table === 'users') {
+                    $query = 'SELECT id, username, email, password_hash, role, is_active FROM ' . $table . ' WHERE username = :username AND is_active = 1';
+                }
+
+                $statement = $this->db->prepare($query);
+                $statement->execute(['username' => $username]);
+                $admin = $statement->fetch();
+                if ($admin) {
+                    return $admin;
+                }
+            } catch (PDOException $exception) {
+                if ($table === 'users') {
+                    throw $exception;
+                }
+            }
+        }
+
+        return null;
     }
 }

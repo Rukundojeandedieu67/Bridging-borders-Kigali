@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../Database.php';
+require_once __DIR__ . '/Notification.php';
 
 final class Submission
 {
@@ -14,7 +15,9 @@ final class Submission
     {
         $statement = $this->db->prepare('INSERT INTO submissions (name, email, interest, message) VALUES (:name, :email, :interest, :message)');
         $statement->execute($data);
-        return (int) $this->db->lastInsertId();
+        $id = (int) $this->db->lastInsertId();
+        (new Notification($this->db))->notifyUsersByRole('system_admin', 'new_submission', 'A new get-involved submission was received.', 'submission', (string) $id);
+        return $id;
     }
 
     public function getAll(): array

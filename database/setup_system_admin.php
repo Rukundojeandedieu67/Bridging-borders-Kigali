@@ -41,16 +41,27 @@ if (strlen($password) < 12) {
 
 try {
     $db = Database::connection();
-    $statement = $db->prepare(
-        'INSERT INTO users (username, email, password_hash, role, is_active)\n'
-        . 'VALUES (:username, :email, :password_hash, :role, 1)'
-    );
-    $statement->execute([
+    $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
+    $table = 'admin_users';
+    $sql = 'INSERT INTO admin_users (username, password_hash) VALUES (:username, :password_hash)';
+
+    if (in_array('users', $tables, true)) {
+        $table = 'users';
+        $sql = 'INSERT INTO users (username, email, password_hash, role, is_active) VALUES (:username, :email, :password_hash, :role, 1)';
+    }
+
+    $params = [
         'username' => $username,
-        'email' => $email,
         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-        'role' => 'system_admin',
-    ]);
+    ];
+
+    if ($table === 'users') {
+        $params['email'] = $email;
+        $params['role'] = 'system_admin';
+    }
+
+    $statement = $db->prepare($sql);
+    $statement->execute($params);
     fwrite(STDOUT, "System Admin created. Remove database/setup_system_admin.php after use.\n");
 } catch (PDOException $exception) {
     error_log($exception->getMessage());
